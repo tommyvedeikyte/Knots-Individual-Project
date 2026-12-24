@@ -1,10 +1,15 @@
 PD = input(['For which link would you like to find out the number of ' ...
-    'components it contains?']);
+    'components it contains? ']);
 n = size(PD,1);
 
 counter = 0; % initialiser for the counter for the number of components.
 first = 1; % start at the edge with label 1, by convention.
 finish = 0; % here just so the while loop starts.
+label_ranges = zeros(n,2); % initialiser for the end labels of each
+% component; there cannot be more components than there are crossings, when
+% represented by PD notation (here we are assuming that every component
+% crosses something, at least, since PD notation is denoted by its crossings).
+i = 1; %initialiser for the row index of 'label_ranges'.
 
 while finish ~= 2*n  % "until all label pairings have been considered,"
     [row,~] = find(first == PD); % 'row' is 2-by-1, or 1-by-1 if Reid. I.
@@ -12,6 +17,8 @@ while finish ~= 2*n  % "until all label pairings have been considered,"
     finish = max(b); % the start edge of a component always connects
     % to the end edge of a component, which is the greatest label in that
     % component.
+    label_ranges(i,:) = [first, finish];
+    i = i+1;
     first = finish + 1;
     counter = counter + 1;
 end
@@ -20,6 +27,11 @@ if counter == 1
     disp("Your link is a knot, so there is only one component!")
 else
     disp("Your link is made up of " + counter + " components!")
+    for r = 1:counter  % label_ranges has 'counter' rows since it has the
+        % same number of rows as there are components.
+        disp("Component " + r + " has labels in the range " + ...
+        label_ranges(r,1) + " to " + label_ranges(r,2) + ".")
+    end
 end
 
 
